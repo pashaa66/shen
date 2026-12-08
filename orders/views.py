@@ -76,7 +76,7 @@ def checkout(request):
                     unit_price=line['unit_price'],
                     quantity=line['qty'],
                 )
-        cart.clear()
+        cart.clear(delete_images=False)
         return redirect('orders:pay', token=order.token)
 
     return render(
@@ -94,7 +94,7 @@ def checkout(request):
 
 def payment_mock(request, token):
     """Имитация оплаты. Позже заменяется на создание платежа в ЮKassa и обработку её уведомления."""
-    order = get_object_or_404(Order, token=token)
+    order = get_object_or_404(Order, token=token, user=request.user)
     if order.status == Order.Status.PAID:
         return redirect('orders:done', token=order.token)
     if order.status == Order.Status.CANCELLED:
@@ -108,7 +108,7 @@ def payment_mock(request, token):
         if action == 'cancel':
             with transaction.atomic():
                 Cart(request).restore_from_order(order)
-                order.delete()  # файлы картинок остаются на диске, они теперь в корзине
+                order.delete()
             messages.info(
                 request, 'Оплата отменена. Товары вернулись в корзину.'
             )
@@ -118,7 +118,7 @@ def payment_mock(request, token):
 
 
 def order_done(request, token):
-    order = get_object_or_404(Order, token=token)
+    order = get_object_or_404(Order, token=token, user=request.user)
     if order.status != Order.Status.PAID:
         return redirect('orders:pay', token=order.token)
     return render(request, 'orders/done.html', {'order': order})

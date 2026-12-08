@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.core.files.storage import default_storage
 
 from merch.models import Product, Variant
+from merch.utils import delete_custom_image
 
 CART_KEY = 'cart'
 MAX_QTY = 20
@@ -55,11 +56,15 @@ class Cart:
         self._save()
 
     def remove(self, item_id):
-        # Файл не удаляем: на него может ссылаться уже созданный заказ.
-        if self.data.pop(item_id, None) is not None:
+        item = self.data.pop(item_id, None)
+        if item is not None:
+            delete_custom_image(item.get('image', ''))
             self._save()
 
-    def clear(self):
+    def clear(self, delete_images=True):
+        if delete_images:
+            for item in self.data.values():
+                delete_custom_image(item.get('image', ''))
         self.data = {}
         self._save()
 

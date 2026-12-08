@@ -3,6 +3,9 @@ from django import forms
 from .models import Variant
 
 MAX_UPLOAD_MB = 10
+MAX_IMAGE_SIDE = 6000
+MIN_IMAGE_SIDE = 300
+MAX_IMAGE_PIXELS = 24_000_000
 ALLOWED_FORMATS = ('JPEG', 'PNG', 'WEBP')
 
 
@@ -42,6 +45,17 @@ class AddToCartForm(forms.Form):
                 raise forms.ValidationError(f'Файл больше {MAX_UPLOAD_MB} МБ.')
             if image.image.format not in ALLOWED_FORMATS:
                 raise forms.ValidationError('Подходят только JPG, PNG и WEBP.')
+            width, height = image.image.size
+            if width < MIN_IMAGE_SIDE or height < MIN_IMAGE_SIDE:
+                raise forms.ValidationError(
+                    f'Минимальный размер изображения — {MIN_IMAGE_SIDE}×{MIN_IMAGE_SIDE} пикселей.'
+                )
+            if width > MAX_IMAGE_SIDE or height > MAX_IMAGE_SIDE:
+                raise forms.ValidationError(
+                    f'Максимальный размер изображения — {MAX_IMAGE_SIDE}×{MAX_IMAGE_SIDE} пикселей.'
+                )
+            if width * height > MAX_IMAGE_PIXELS:
+                raise forms.ValidationError('Изображение имеет слишком большое разрешение.')
         return image
 
     def clean(self):
