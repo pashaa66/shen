@@ -135,7 +135,7 @@ body::before {
 .grid .card:nth-child(even) { transform: rotate(1.2deg); }
 .grid .card:hover { transform: rotate(0) translateY(-4px); }
 .card__img { box-shadow: 5px 5px 0 var(--ink); }
-.card__img img { filter: grayscale(1) contrast(1.15); }
+.card__img img { filter: contrast(1.15); }
 
 .btn { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .08em; }
 .btn:hover:not(:disabled) { background: #fff; color: #000; }
