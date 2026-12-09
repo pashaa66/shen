@@ -37,6 +37,9 @@ class AddToCartForm(forms.Form):
         self.product = product
         if not product.allows_text:
             del self.fields['text']
+        if not getattr(product, 'has_variants', True):
+            del self.fields['variant']
+            del self.fields['image']
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
@@ -60,7 +63,7 @@ class AddToCartForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        variant = cleaned.get('variant')
+        variant = cleaned.get('variant', Variant.STANDARD)
 
         if (
             self.product.allows_text

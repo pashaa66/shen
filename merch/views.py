@@ -29,14 +29,15 @@ def product_detail(request, slug):
         form = AddToCartForm(request.POST, request.FILES, product=product)
         if form.is_valid():
             data = form.cleaned_data
+            variant = data.get('variant', Variant.STANDARD)
             image_path = (
                 save_custom_image(data['image'])
-                if data['variant'] == Variant.CUSTOM
+                if variant == Variant.CUSTOM
                 else ''
             )
             Cart(request).add(
                 product,
-                variant=data['variant'],
+                variant=variant,
                 text=(data.get('text') or '').strip(),
                 image_path=image_path,
                 quantity=data['quantity'],

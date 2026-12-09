@@ -11,6 +11,7 @@ class Product(models.Model):
     class Kind(models.TextChoices):
         POSTCARD = 'postcard', 'Открытка'
         POSTER = 'poster', 'Постер'
+        LITERARY_CLUB = 'literary_club', 'Литературный клуб'
 
     title = models.CharField('Название', max_length=150)
     slug = models.SlugField('Слаг (для ссылки)', unique=True)
@@ -43,6 +44,10 @@ class Product(models.Model):
     @property
     def allows_text(self):
         return self.kind == self.Kind.POSTCARD
+
+    @property
+    def has_variants(self):
+        return self.kind != self.Kind.LITERARY_CLUB
 
     def price_for(self, variant):
         return (

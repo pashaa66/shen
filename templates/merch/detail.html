@@ -12,13 +12,14 @@
   <div class="product__info">
     <a class="back" href="{% url 'merch:list' %}">← Весь мерч</a>
     <h1>{{ product.title }}</h1>
-    <p class="card__meta">{{ product.get_kind_display }} · {{ product.size }}</p>
+    <p class="card__meta">{{ product.get_kind_display }}{% if product.size %} · {{ product.size }}{% endif %}</p>
     {% if product.description %}<p>{{ product.description|linebreaksbr }}</p>{% endif %}
 
     <form method="post" enctype="multipart/form-data" class="form">
       {% csrf_token %}
       {{ form.non_field_errors }}
 
+      {% if product.has_variants %}
       <fieldset class="variants">
         <legend>Вариант</legend>
         <label class="variant">
@@ -35,6 +36,7 @@
         </label>
         {{ form.variant.errors }}
       </fieldset>
+      {% endif %}
 
       {% if product.allows_text %}
       <div class="field">
@@ -44,12 +46,14 @@
       </div>
       {% endif %}
 
+      {% if product.has_variants %}
       <div class="field" id="image-block" {% if form.variant.value != "custom" %}hidden{% endif %}>
         <label for="{{ form.image.id_for_label }}">{{ form.image.label }} <small>(JPG, PNG, WEBP, до 10 МБ)</small></label>
         {{ form.image }}
         {{ form.image.errors }}
         <img id="image-preview" class="preview" alt="" hidden>
       </div>
+      {% endif %}
 
       <div class="field">
         <label for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }}</label>

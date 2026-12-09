@@ -4,7 +4,7 @@ from merch.models import Product
 
 
 class Command(BaseCommand):
-    help = 'Создаёт или обновляет базовые товары: открытку А6 и постер А4'
+    help = 'Создаёт или обновляет базовые товары: открытку А6, постер А4 и литературный клуб'
 
     def handle(self, *args, **options):
         items = [
@@ -25,6 +25,15 @@ class Command(BaseCommand):
                 'price_standard': 330,
                 'price_custom': 440,
                 'description': 'Стандарт: наша картинка.\nСвоя картинка: печатаем ваше изображение.',
+            },
+            {
+                'slug': 'literaturny-klub',
+                'title': 'Литературный клуб',
+                'kind': Product.Kind.LITERARY_CLUB,
+                'size': '',
+                'price_standard': 110,
+                'price_custom': 0,
+                'description': 'Участие в литературном клубе.',
             },
         ]
         for data in items:

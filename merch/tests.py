@@ -42,3 +42,14 @@ class AddToCartFormTests(SimpleTestCase):
             product=type('Product', (), {'allows_text': False})(),
         )
         self.assertTrue(form.is_valid(), form.errors)
+
+    def test_literary_club_has_no_variant_or_image_fields(self):
+        product = type(
+            'Product',
+            (),
+            {'allows_text': False, 'has_variants': False},
+        )()
+        form = AddToCartForm({'quantity': 1}, product=product)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertNotIn('variant', form.fields)
+        self.assertNotIn('image', form.fields)
